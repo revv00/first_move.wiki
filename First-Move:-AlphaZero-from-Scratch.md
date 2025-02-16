@@ -6,4 +6,4 @@ I’m aiming to explore RL more deeply, not merely to replicate AlphaZero, but t
 This version expands on the motivation behind the project while also highlighting the importance of tracking setup differences and understanding the factors that contribute to the success of AlphaZero.
 
 # MCTS when Cold Starting
-
+During the cold start phase, the system begins with only a foundational understanding of the environment—in this case, the chessboard and its fundamental structure. However, no prior knowledge about gameplay, strategies, or optimal move sequences is injected into the model.
