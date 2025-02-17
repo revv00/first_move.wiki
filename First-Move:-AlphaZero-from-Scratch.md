@@ -59,3 +59,46 @@ Average depth: 2.392
 ```
 
 # MCTS Cold Starting: is Random Truly Uniformly Random?
+Implement MCTS based on a random policy is extremely important for correctness. The alphazero algo is not complex but there are plenty of obstacles for correctness, like in the above section, slight modification can result in huge difference. To further verify the correctness of self-play + mcts code, we can conduct such a thought experiment: If the random policy, mcts and self-play are correctly implemented, from a fair opening, red side and black side will end up with equal winning ratio. Based on this assumption, test_self_play.py are called for hundreds of times, it self-play until game end. To my surprise, the game policy is not fair, black wins 5 out of 8 games, if not more. This strange behavior puzzles me days and I try to verify every suspicious aspects: whether the fairness is mutual(if game starts with black, will red wins more), whether state hashing has problems(because I will flip the state for black to pretend as it is red)... But unfortunately the results stay the same black wins most of the time.
+About what the problem is, I won't go too deep into the debug process, But give the final findings: **legal_moves order matters** Here is why
+```
+    def mcts_srch_once(self, board, level=0):
+        """
+        Evaluate as if it's red, Store statistics as if it's red, But move as what it really is.
+        """
+        player = board.turn
+        state = board.FENboard() if player is RED else board.fliped_FENboard()
+        vl = self._config.virtual_loss
+        with self._locks[state]:
+            # Expland and Eval if leaf node
+            if state not in self._tree:
+                stats = self._tree[state]
+                # if it is end
+                if stats.v is None:
+                    ps, v = self.evaluate(board, level)
+                    p_all = 0
+                    legal_mvs = []
+                    if ps is not None:
+                        with self._print_lock:
+                            logger.info(f"{board.turn} {level} {ChessBoard.hash_fen_code(state)} {len(board.legal_moves())}")
+                        for m in random.sample(board.legal_moves(), len(board.legal_moves())):
+                            m = ChessBoard.flip_move(m) if board.turn == BLACK else m
+                            p_all += ps[action_labels[m]]
+                            legal_mvs.append(action_labels[m])
+```
+ random.sample(board.legal_moves(), len(board.legal_moves())) is a revised piece, before it is  board.legal_moves() only. This iteration will cause action states (_as in the repo) to be stored in the dictionary in the same order as it is in board.legal_moves(). Then in action_selection, the following logic will check the actions in that order. And "random.random() < 0.5" is where problems emerge: suppose all move are of same v, and a good move is first iterated, then is will only have 0.5^N chances to stay best although it is a good move. But isn't legal_moves() random? no, it isn't. It may put attack pieces first and they will be wiped from best_moves if no prior knowledge presented.
+```
+        for i, (move, stat) in enumerate(ss._as.items()):
+            p = stat.p if not is_root else (1 - e) * stat.p + e * noise[i]
+            v = stat.q + w_p * p * sqrt_num / (1 + stat.n)
+            # NOTE: if the good move is in the front of the list, it will be very probable to be replaced 
+            if v == best_v:
+                if random.random() < 0.5:
+                    best_v = v
+                    best_move = move
+            elif v > best_v:
+                best_v = v
+                best_move = move
+```
+After revising board.legal_moves() to a shuffled version random.sample(board.legal_moves(), len(board.legal_moves())), the winning ratio is close to 0.5 for both sides.
+Note the above problem is only related to my implementation, but the idea of how to verify the correctness of self-play and MCTS should be similar for other implementations.
