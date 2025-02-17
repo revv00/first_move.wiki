@@ -13,7 +13,9 @@ Here we do some experiments to show(I'll explain every experiment later on),
 - What it looks like when in opening game and in endgame
 
 To examine these questions, the following experiments are conducted. (no_zero means a state's visiting count is not zero, while ge_10 means visiting count greater or equal to 10) 
-[Colab Exps](https://colab.research.google.com/drive/1PCWqLtl3ZDfq_4fv4Ck5uRowS0eNzWv2#scrollTo=E37QMPY-LLC8)
+
+[Colab Exps to Answer the above questions](https://colab.research.google.com/drive/1PCWqLtl3ZDfq_4fv4Ck5uRowS0eNzWv2#scrollTo=E37QMPY-LLC8)
+
 For the questions listed above, from what we see in the experiments, we can conclude
 
 - multi-threading will reach more states with similar visit count and shallower tree depth. compare exp2 and exp4, we can see 
