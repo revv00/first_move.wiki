@@ -102,3 +102,17 @@ About what the problem is, I won't go too deep into the debug process, But give 
 ```
 After revising board.legal_moves() to a shuffled version random.sample(board.legal_moves(), len(board.legal_moves())), the winning ratio is close to 0.5 for both sides.
 Note the above problem is only related to my implementation, but the idea of how to verify the correctness of self-play and MCTS should be similar for other implementations.
+
+# Model
+This might be the simplest part of the whole thing, nothing special to be shared here, the code explain itself. Let's move on to the system part.
+
+# System: Design and Implementations
+As I begin this small project, several design decisions need to be made based on the current system setup. One of my desktop machines features an Intel(R) Core(TM) i9-10940X CPU @ 3.30GHz with 28 processors, paired with an NVIDIA RTX 3090 GPU. The system design is aimed at fully utilizing this hardware configuration. Let's examine the expected scenarios:
+
+- MCST is likely slow and might be more CPU-dependent due to the sequential nature of tree search.
+- MCST might require parallelism and game-playing requires parallelism too.
+- Model predictions, when batched efficiently, should run quickly on the GPU.
+The system should be capable of loading multiple models to facilitate playing a game between two models.
+It’s preferable to separate the model server and client into distinct processes for better system decoupling, leading to easier maintenance and scalability. Through collaboration with Claude and GPT, a ZMQ-based solution has been developed. The design can be fully explained by the code, and here is the lessons learnt
+## Blocking a thread might cause client and server deadlock each other
+
