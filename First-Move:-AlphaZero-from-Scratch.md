@@ -115,4 +115,7 @@ As I begin this small project, several design decisions need to be made based on
 The system should be capable of loading multiple models to facilitate playing a game between two models.
 It’s preferable to separate the model server and client into distinct processes for better system decoupling, leading to easier maintenance and scalability. Through collaboration with Claude and GPT, a ZMQ-based solution has been developed. The design can be fully explained by the code, and here is the lessons learnt
 ## Blocking a thread might cause client and server deadlock each other
+At first, the code here is not with timeout set [Where It Could Deadlock Client](https://github.com/revv00/first_move/blob/ac510b66a547bfe48566e24cdca18896b08a75b3/src/first_move/model/server.py#L78), when queue is empty, the server thread will block here and as no predition results are received the clients won't send new messages.
+## Sharing Sockets in Threads Causes Corruption
+In the serving code, receiving thread and sending thread are separated to better utilize gpu, but zmq's socket is not designed to be shared.  And the consequence is that it will corrupt the memory. It took a lot of time to debug this memory corruption issue, and the final solution is to build a PAIRed socket between sender and receiver and let receiver to finally send back the predictions.
 
