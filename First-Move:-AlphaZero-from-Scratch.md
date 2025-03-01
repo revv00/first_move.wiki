@@ -5,12 +5,36 @@ I’m aiming to explore RL more deeply, not merely to replicate AlphaZero, but t
 
 This version expands on the motivation behind the project while also highlighting the importance of tracking setup differences and understanding the factors that contribute to the success of AlphaZero.
 
-# MCTS when Cold Starting for Random Model
-During the cold start phase, the system begins with only a foundational understanding of the environment—in this case, the chessboard and its fundamental structure. However, no prior knowledge about gameplay, strategies, or optimal move sequences is injected into the model.
-Here we do some experiments to show(I'll explain every experiment later on),
-- How single/multi threading affects rollingout (states explored and depth that can be reached)
-- How exploring parameters(Cpuct in the paper wgt_p in config.py) affect rollingout 
-- What it looks like when in opening game and in endgame
+# Understanding MCTS Cold Start in AlphaGo Zero
+
+Monte Carlo Tree Search (MCTS) plays a crucial role in the self-play reinforcement learning pipeline of AlphaGo Zero (AGZ) and its successors. One of the biggest mysteries surrounding AGZ is how MCTS functions when starting with a completely random policy and value model. Unlike traditional game trees, where moves are chosen based on the adversary’s best response, MCTS selects moves based on an expectation over possible adversary moves. This distinction is particularly interesting during the cold start phase, where the system begins without any prior knowledge about optimal play: how it gradually converge to a expert policy. 
+
+## Why Start with MCTS in a Random Policy Setting?
+
+At the outset, the model has no strategic understanding of the game beyond its fundamental rules. With a completely untrained policy and value function, MCTS helps establish an initial exploration mechanism that allows the system to accumulate meaningful data. Even though the rollouts are based on a random policy, the search tree introduces a structured way of selecting moves by prioritizing more promising actions based on visit counts and exploration-exploitation trade-offs.
+
+## Experimental Analysis
+
+To better understand MCTS behavior during cold start, we conducted several experiments:
+
+### 1. Impact of Single vs. Multi-threading on Rollouts
+MCTS relies on simulations to explore the game tree, and the number of simulations can significantly impact the quality of decision-making. We analyze how single-threaded versus multi-threaded execution affects:
+- The number of states explored per move.
+- The depth reached in the game tree.
+- Convergence speed of the policy.
+
+### 2. Effect of Exploration Parameters on Rollouts
+The exploration parameter `C_{puct}` in AGZ (referred to as `wgt_p` in `config.py`) controls how much weight is given to exploration versus exploitation. We conduct experiments to observe how different values of this parameter influence:
+- The diversity of moves considered.
+- The stability of the policy over training iterations.
+- The quality of rollouts during early training.
+
+### 3. Comparing MCTS Behavior in Opening and Endgame Phases
+The complexity of move selection differs between the opening and endgame phases. We investigate:
+- How MCTS performs in an open, high-branching early-game state versus a more constrained endgame.
+- Differences in move diversity and rollout depth between these phases.
+- Whether MCTS struggles more in one phase compared to the other when starting from a random model.
+
 
 To examine these questions, the following experiments are conducted. (no_zero means a state's visiting count is not zero, while ge_10 means visiting count greater or equal to 10) 
 
